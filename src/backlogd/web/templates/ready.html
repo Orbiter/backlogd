@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+
+{% block title %}backlogd ready{% endblock %}
+{% block page_title %}Ready Queue{% endblock %}
+
+{% block content %}
+      <section class="dashboard-grid">
+        <article class="hud-panel hud-panel--hero">
+          <div class="hud-kicker">Workflow Context</div>
+          <h2>Ready Review</h2>
+          <p>This queue is part of the project board workflow. Return to the board for the full stage view.</p>
+          <div class="board-context-links">
+            <a href="/board">Board</a>
+            <a href="/gate">Gate queue</a>
+            <a href="/done">Done queue</a>
+          </div>
+        </article>
+      </section>
+      {% if ready_tickets %}
+      <ul class="card-list">
+        {% for ticket in ready_tickets %}
+        <li class="card">
+          <strong><a href="/tickets/ready/{{ ticket.filename }}">{{ ticket.title }}</a></strong>
+          <div>{{ ticket.filename }}</div>
+          <form method="post" action="/ready/{{ ticket.filename }}/accept">
+            <button type="submit">Accept</button>
+          </form>
+          <form method="post" action="/ready/{{ ticket.filename }}/reject">
+            <label for="reason-{{ loop.index }}">Reject reason</label>
+            <input id="reason-{{ loop.index }}" name="reason">
+            <button type="submit">Reject To Sprint</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty-column">No ready tickets</p>
+      {% endif %}
+{% endblock %}

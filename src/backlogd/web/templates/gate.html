@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+
+{% block title %}backlogd gate{% endblock %}
+{% block page_title %}Gate Queue{% endblock %}
+
+{% block content %}
+      <section class="dashboard-grid">
+        <article class="hud-panel hud-panel--hero">
+          <div class="hud-kicker">Workflow Context</div>
+          <h2>Gate Review</h2>
+          <p>This queue is part of the project board workflow. Return to the board for the full stage view.</p>
+          <div class="board-context-links">
+            <a href="/board">Board</a>
+            <a href="/ready">Ready queue</a>
+            <a href="/done">Done queue</a>
+          </div>
+        </article>
+      </section>
+      {% if gate_tickets %}
+      <ul class="card-list">
+        {% for ticket in gate_tickets %}
+        <li class="card">
+          <strong><a href="/tickets/gate/{{ ticket.filename }}">{{ ticket.title }}</a></strong>
+          <div>{{ ticket.filename }}</div>
+          {% if ticket.metadata and ticket.metadata.get('approval') %}
+          <div>Approval: {{ ticket.metadata.get('approval') }}</div>
+          {% endif %}
+          <form method="post" action="/gate/{{ ticket.filename }}/approve">
+            <button type="submit">Approve</button>
+          </form>
+          <form method="post" action="/gate/{{ ticket.filename }}/reject">
+            <label for="reason-{{ loop.index }}">Reject reason</label>
+            <input id="reason-{{ loop.index }}" name="reason">
+            <button type="submit">Reject</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty-column">No gate tickets</p>
+      {% endif %}
+{% endblock %}

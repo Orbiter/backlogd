@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}backlogd{% endblock %}</title>
+    <link rel="stylesheet" href="/static/app.css?v=20260321b">
+    <script src="/static/app.js?v=20260321b" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div class="app-header__brand">
+          <img class="app-header__logo" src="/static/backlogd-logo.svg" alt="backlogd logo">
+        </div>
+        <div class="app-header__copy">
+          <h1>{% block page_title %}backlogd{% endblock %}</h1>
+          {% if current_project_name %}
+          <p>Project: {{ current_project_name }}</p>
+          {% elif project_root %}
+          <p>Managed project root: {{ project_root }}</p>
+          {% endif %}
+          {% block intro %}{% endblock %}
+        </div>
+        <nav class="app-nav">
+          <a href="/" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+          <a href="/board" {% if active_page == 'board' %}aria-current="page"{% endif %}>Board</a>
+          <a href="/settings" {% if active_page == 'settings' %}aria-current="page"{% endif %}>Settings</a>
+        </nav>
+      </header>
+      {% block global_alerts %}{% endblock %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

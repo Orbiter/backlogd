@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block title %}backlogd settings{% endblock %}
+{% block page_title %}Project Settings{% endblock %}
+
+{% block global_alerts %}
+      {% if settings_saved %}
+      <section class="alerts">
+        <div>Configuration saved.</div>
+      </section>
+      {% endif %}
+      {% if settings_validation_errors %}
+      <section class="alerts alerts--warning">
+        {% for error in settings_validation_errors %}
+        <div>Config issue: {{ error }}</div>
+        {% endfor %}
+      </section>
+      {% endif %}
+{% endblock %}
+
+{% block content %}
+      <section class="settings-editor">
+        <div class="settings-meta">
+          <div><strong>Management path</strong> {{ management_path }}</div>
+          <div><strong>Config path</strong> {{ project_config_path }}</div>
+          <div><strong>Project root</strong> {{ project_root }}</div>
+        </div>
+        <form method="post" action="/settings" class="settings-form">
+          {% for section in settings_sections %}
+          <section class="settings-row">
+            <div class="settings-row__title">{{ section.key }}</div>
+            <div class="settings-row__fields">
+              {% for field in section.fields %}
+              <label class="settings-field">
+                <span>{{ field.label }}</span>
+                {% if field.kind == 'checkbox' %}
+                <input type="checkbox" name="{{ field.name }}" {% if field.value %}checked{% endif %}>
+                {% elif field.kind == 'textarea' %}
+                <textarea name="{{ field.name }}" rows="3">{{ field.value }}</textarea>
+                {% elif field.kind == 'number' %}
+                <input
+                  type="number"
+                  name="{{ field.name }}"
+                  value="{{ field.value }}"
+                  {% if field.step %}step="{{ field.step }}"{% endif %}
+                >
+                {% else %}
+                <input type="text" name="{{ field.name }}" value="{{ field.value }}">
+                {% endif %}
+              </label>
+              {% endfor %}
+            </div>
+          </section>
+          {% endfor %}
+          <div class="settings-actions">
+            <button type="submit">Save Configuration</button>
+          </div>
+        </form>
+      </section>
+{% endblock %}

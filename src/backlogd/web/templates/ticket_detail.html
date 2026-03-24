@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+
+{% block title %}backlogd ticket{% endblock %}
+{% block page_title %}Ticket Detail{% endblock %}
+
+{% block global_alerts %}
+{% if error %}
+<section class="alerts alerts--danger">
+  <div>Ticket issue: {{ ticket_issue_category or 'ticket-problem' }}</div>
+  {% if ticket_issue_reason %}
+  <div>{{ ticket_issue_reason }}</div>
+  {% endif %}
+  <div>{{ error }}</div>
+  {% if ticket_issue_guidance %}
+  <div>Normalization path:</div>
+  {% for step in ticket_issue_guidance %}
+  <div>- {{ step }}</div>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endif %}
+{% if ticket and draft_gaps %}
+<section class="alerts alerts--warning">
+  <div>Draft readiness gaps: {{ draft_gaps|join(', ') }}</div>
+</section>
+{% endif %}
+{% if ticket and blocked %}
+<section class="alerts alerts--warning">
+  <div>Blocked: {{ blocker_reason }}</div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if ticket %}
+<section class="ticket-grid">
+  <article class="column">
+    <h2>{{ ticket.metadata["title"] }}</h2>
+    <div>
+      {% if ticket.metadata.get('priority') %}<span>Priority: {{ ticket.metadata.get('priority') }}</span>{% endif %}
+      {% if ticket.metadata.get('severity') %}<span> Severity: {{ ticket.metadata.get('severity') }}</span>{% endif %}
+      {% if ticket.metadata.get('type') %}<span> Type: {{ ticket.metadata.get('type') }}</span>{% endif %}
+    </div>
+    {% if ticket.metadata.get('labels') %}
+    <div>Labels: {{ ticket.metadata.get('labels')|join(', ') }}</div>
+    {% endif %}
+    {% if ticket.metadata.get('refinement-required') == 'true' %}
+    <div>Refinement status: refinement required</div>
+    {% endif %}
+    {% if automation_status %}
+    <div>Automation status: {{ automation_status }}</div>
+    {% endif %}
+    <dl>
+      {% for key, value in ticket.metadata.items() %}
+      <dt>{{ key }}</dt>
+      <dd>{{ value }}</dd>
+      {% endfor %}
+      <dt>path</dt>
+      <dd>{{ ticket.path }}</dd>
+    </dl>
+  </article>
+  <article class="column">
+    <h2>Content</h2>
+    <pre class="ticket-body">{{ ticket.body }}</pre>
+  </article>
+</section>
+<section class="ticket-grid">
+  <article class="column">
+    <h2>Rendered Preview</h2>
+    <div class="rendered-markdown">{{ rendered_body }}</div>
+  </article>
+</section>
+<section class="ticket-grid">
+  <article class="column">
+    <h2>Edit Ticket</h2>
+    <form method="post" action="/tickets/{{ current_stage }}/{{ filename }}/edit">
+      <input type="hidden" name="revision" value="{{ ticket_revision }}">
+      <label for="title">Title</label>
+      <input id="title" name="title" value="{{ ticket.metadata['title'] }}">
+      <label for="status">Status</label>
+      <input id="status" name="status" value="{{ ticket.metadata['status'] }}">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <option value="">Unset</option>
+        {% for value in priority_levels %}
+        <option value="{{ value }}" {% if ticket.metadata.get('priority') == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+      <label for="severity">Severity</label>
+      <select id="severity" name="severity">
+        <option value="">Unset</option>
+        {% for value in severity_levels %}
+        <option value="{{ value }}" {% if ticket.metadata.get('severity') == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+      <label for="type">Type</label>
+      <select id="type" name="type">
+        <option value="">Unset</option>
+        {% for value in ticket_types %}
+        <option value="{{ value }}" {% if ticket.metadata.get('type') == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+      <label for="labels">Labels</label>
+      <input
+        id="labels"
+        name="labels"
+        value="{{ ticket.metadata.get('labels', [])|join(', ') }}"
+        list="recommended-labels"
+      >
+      <datalist id="recommended-labels">
+        {% for label in recommended_labels %}
+        <option value="{{ label }}"></option>
+        {% endfor %}
+      </datalist>
+      <label for="body">Body</label>
+      <textarea id="body" name="body" rows="18">{{ ticket.body }}</textarea>
+      <button type="submit">Save</button>
+    </form>
+  </article>
+  <article class="column">
+    <h2>Move Ticket</h2>
+    <form method="post" action="/tickets/{{ current_stage }}/{{ filename }}/move">
+      <input type="hidden" name="revision" value="{{ ticket_revision }}">
+      <label for="to_stage">Target Stage</label>
+      <select id="to_stage" name="to_stage">
+        {% for column in stages %}
+        {% if column.stage != current_stage %}
+        <option value="{{ column.stage }}">{{ column.stage }}</option>
+        {% endif %}
+        {% endfor %}
+      </select>
+      <button type="submit">Move</button>
+    </form>
+  </article>
+</section>
+<section class="ticket-grid">
+  <article class="column">
+    <h2>Recent Activity</h2>
+    {% if audit_events %}
+    <ul class="card-list">
+      {% for event in audit_events %}
+      <li class="card">
+        <strong>{{ event.event_type }}</strong>
+        <div>{{ event.timestamp }}</div>
+        <div>{{ event.detail }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-column">No recorded activity</p>
+    {% endif %}
+  </article>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block title %}backlogd done{% endblock %}
+{% block page_title %}Done Queue{% endblock %}
+
+{% block content %}
+      <section class="dashboard-grid">
+        <article class="hud-panel hud-panel--hero">
+          <div class="hud-kicker">Workflow Context</div>
+          <h2>Done Review</h2>
+          <p>This queue is part of the project board workflow. Return to the board for the full stage view.</p>
+          <div class="board-context-links">
+            <a href="/board">Board</a>
+            <a href="/gate">Gate queue</a>
+            <a href="/ready">Ready queue</a>
+          </div>
+        </article>
+      </section>
+      {% if deployment_batch %}
+      <section class="column">
+        <h2>Deployment Batch Preview</h2>
+        <pre class="ticket-body">{{ deployment_batch.summary }}</pre>
+        <form method="post" action="/done/deploy">
+          <button type="submit">Deploy Batch</button>
+        </form>
+      </section>
+      {% endif %}
+      {% if done_tickets %}
+      <ul class="card-list">
+        {% for ticket in done_tickets %}
+        <li class="card">
+          <strong><a href="/tickets/done/{{ ticket.filename }}">{{ ticket.title }}</a></strong>
+          <div>{{ ticket.filename }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty-column">No done tickets</p>
+      {% endif %}
+{% endblock %}

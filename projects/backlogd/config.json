@@ -1,0 +1,49 @@
+{
+  "project-root": "/Users/admin/git/backlogd",
+  "stage-mappings": {
+    "draft": "drafts",
+    "backlog": "backlog",
+    "sprint": "sprint",
+    "gate": "gate",
+    "ready": "ready",
+    "done": "done",
+    "deployed": "deployed",
+    "discarded": "discarded"
+  },
+  "moderation": {
+    "mode": "manual",
+    "auto-promote-backlog-to-sprint": false,
+    "auto-accept-ready": false,
+    "auto-deploy-done": false
+  },
+  "autonomy": {
+    "enabled": false,
+    "loop-interval-seconds": 30,
+    "default-agent": "opx",
+    "concurrency": 1,
+    "retry-limit": 1,
+    "stale-claim-timeout-seconds": 900,
+    "validation-commands": [
+      "PYTHONPATH=src python3 -m unittest tests.test_app"
+    ],
+    "escalation-policy": {
+      "on-timeout": true,
+      "on-nonzero-exit": false
+    }
+  },
+  "agent-runtime": {
+    "adapter": "opx",
+    "backend": {
+      "host": "localhost",
+      "port": 11434,
+      "model": "qwen3.5:4b"
+    }
+  },
+  "llm-functions": {
+    "draft-assist": {
+      "host": "localhost",
+      "port": 11434,
+      "model": "qwen3.5:4b"
+    }
+  }
+}

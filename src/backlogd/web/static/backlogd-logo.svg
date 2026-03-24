@@ -1,0 +1,47 @@
+<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="backlogd-logo-title backlogd-logo-desc">
+  <title id="backlogd-logo-title">backlogd logo</title>
+  <desc id="backlogd-logo-desc">Retro terminal logo with a backlogd wordmark and animated kanban flow.</desc>
+  <rect width="100%" height="100%" fill="#000000" />
+  <defs>
+    <filter id="backlogd-logo-glow">
+      <feGaussianBlur stdDeviation="1.2" result="coloredBlur" />
+      <feMerge>
+        <feMergeNode in="coloredBlur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <clipPath id="backlogd-logo-type-clip">
+      <rect x="100" y="80" width="0" height="60">
+        <animate attributeName="width" from="0" to="600" dur="2.5s" fill="freeze" />
+      </rect>
+    </clipPath>
+  </defs>
+  <rect x="10" y="10" width="780" height="380" fill="none" stroke="#00FFFF" stroke-width="2" filter="url(#backlogd-logo-glow)" />
+  <g clip-path="url(#backlogd-logo-type-clip)">
+    <text x="100" y="120" font-family="VT323, Monaco, monospace" font-size="64" fill="#00FFFF" letter-spacing="4" filter="url(#backlogd-logo-glow)">BACKLOGD</text>
+  </g>
+  <text x="100" y="120" font-family="VT323, Monaco, monospace" font-size="64" fill="#00FFFF" opacity="0.15">
+    BACKLOGD
+    <animate attributeName="opacity" values="0.1;0.2;0.05;0.15" dur="1.2s" repeatCount="indefinite" />
+  </text>
+  <g transform="translate(150,200)" filter="url(#backlogd-logo-glow)">
+    <line x1="0" y1="0" x2="0" y2="120" stroke="#FF00FF" stroke-width="2" />
+    <line x1="150" y1="0" x2="150" y2="120" stroke="#FF00FF" stroke-width="2" />
+    <line x1="300" y1="0" x2="300" y2="120" stroke="#FF00FF" stroke-width="2" />
+    <line x1="450" y1="0" x2="450" y2="120" stroke="#FF00FF" stroke-width="2" />
+    <text x="20" y="-10" fill="#FFFF00" font-size="14" font-family="monospace">TODO</text>
+    <text x="170" y="-10" fill="#FFFF00" font-size="14" font-family="monospace">DOING</text>
+    <text x="320" y="-10" fill="#FFFF00" font-size="14" font-family="monospace">DONE</text>
+    <rect x="20" y="20" width="80" height="30" stroke="#00FFFF" fill="none" stroke-width="1.5" />
+    <rect x="170" y="40" width="80" height="30" stroke="#00FFFF" fill="none" stroke-width="1.5" />
+    <rect x="320" y="70" width="80" height="30" stroke="#00FFFF" fill="none" stroke-width="1.5" />
+    <rect x="170" y="40" width="80" height="30" stroke="#00FFFF" fill="none" stroke-width="1.5" />
+    <text x="185" y="60" fill="#FFFF00" font-size="14" font-family="monospace">{ }</text>
+    <rect x="20" y="20" width="80" height="30" stroke="#00FFFF" fill="none" stroke-width="1.5">
+      <animate attributeName="x" values="20;170;320" dur="3s" repeatCount="indefinite" />
+    </rect>
+  </g>
+  <text x="100" y="360" font-family="monospace" font-size="14" fill="#FF1493" filter="url(#backlogd-logo-glow)">
+    AUTONOMOUS KANBAN CODING SYSTEM
+  </text>
+</svg>

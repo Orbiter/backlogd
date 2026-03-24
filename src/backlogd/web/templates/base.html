@@ -1,0 +1,163 @@
+{% extends "layout.html" %}
+
+{% block title %}backlogd{% endblock %}
+{% block page_title %}backlogd{% endblock %}
+{% block intro %}
+<p>Operator console for filesystem-backed workflow projects.</p>
+{% endblock %}
+
+{% block content %}
+<div
+  id="dashboard-refresh-root"
+  data-refresh-endpoint="/api/dashboard"
+  data-refresh-interval-ms="5000"
+  data-project-root="{{ project_root }}"
+  data-project-config-path="{{ project_config_path }}"
+>
+<section class="dashboard-grid">
+  <article class="hud-panel hud-panel--hero">
+    <div class="dashboard-hero">
+      <div class="dashboard-hero__copy">
+        <div class="hud-kicker">System Scope</div>
+        <h2>Operational Metrics</h2>
+        <p class="dashboard-hero__lede">Autonomous kanban orchestration for filesystem-backed delivery work.</p>
+      </div>
+    </div>
+    <div class="counts" data-role="dashboard-metrics">
+      <span>projects: {{ metrics.project_count }}</span>
+      <span>valid projects: {{ metrics.valid_project_count }}</span>
+      <span>invalid projects: {{ metrics.invalid_project_count }}</span>
+      <span>tickets: {{ metrics.total_ticket_count }}</span>
+      <span>ready: {{ metrics.total_ready_count }}</span>
+      <span>gate: {{ metrics.total_gate_count }}</span>
+      <span>invalid tickets: {{ metrics.total_invalid_ticket_count }}</span>
+    </div>
+  </article>
+
+  <article class="hud-panel">
+    <div class="hud-kicker">Environment</div>
+    <h2>Current Project</h2>
+    <dl>
+      <dt>Managed project root</dt>
+      <dd>{{ project_root }}</dd>
+      <dt>Project config</dt>
+      <dd>{{ project_config_path }}</dd>
+      <dt>Discovered project count</dt>
+      <dd>{{ summaries|length }}</dd>
+    </dl>
+  </article>
+
+</section>
+
+<section class="dashboard-grid">
+  <article class="hud-panel hud-panel--wide">
+    <div class="hud-kicker">Project Fleet</div>
+    <h2>Discovered Projects</h2>
+    <ul class="project-list" data-role="dashboard-summaries">
+      {% for summary in summaries %}
+      <li>
+        <div class="project-row">
+          <strong>{{ summary.project.name }}</strong>
+          {% if summary.project.is_valid %}
+          <span class="badge badge--ok">valid</span>
+          {% else %}
+          <span class="badge badge--danger">invalid</span>
+          {% endif %}
+        </div>
+        <div class="project-meta">Management: {{ summary.project.management_path }}</div>
+        <div class="project-meta">Config: {{ summary.project.config_path }}</div>
+        {% if summary.project.project_root %}
+        <div class="project-meta">Project root: {{ summary.project.project_root }}</div>
+        {% endif %}
+        <div class="counts">
+          <span>Total tickets: {{ summary.total_tickets }}</span>
+          <span>Ready count: {{ summary.ready_count }}</span>
+          <span>Gate count: {{ summary.gate_count }}</span>
+          <span>Invalid tickets: {{ summary.invalid_ticket_count }}</span>
+          <span>Oldest backlog age (days): {{ summary.oldest_backlog_age_days if summary.oldest_backlog_age_days is not none else 'n/a' }}</span>
+        </div>
+        <div class="counts">
+          {% for stage, count in summary.stage_counts.items() %}
+          <span>{{ stage }}: {{ count }}</span>
+          {% endfor %}
+        </div>
+        {% if summary.project.error %}
+        <div class="project-meta">Error: {{ summary.project.error }}</div>
+        {% endif %}
+        {% if summary.alerts %}
+        <div class="alerts alerts--warning">
+          {% for alert in summary.alerts %}
+          <div>Alert: {{ alert }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </article>
+
+  <article class="hud-panel hud-panel--wide">
+    <div class="hud-kicker">Autonomy</div>
+    <h2>Daemon Status</h2>
+    <dl data-role="autonomy-status">
+      <dt>Current status</dt>
+      <dd data-role="autonomy-current-status">{{ autonomy_status.status }}</dd>
+      <dt>Reason</dt>
+      <dd data-role="autonomy-current-reason">{{ autonomy_status.reason }}</dd>
+      <dt>Active run</dt>
+      <dd data-role="autonomy-active-run">{{ autonomy_status.active_run_id or 'n/a' }}</dd>
+      <dt>Active ticket</dt>
+      <dd data-role="autonomy-active-ticket">{{ autonomy_status.active_ticket_id or 'n/a' }}</dd>
+    </dl>
+    <div class="board-controls">
+      <form method="post" action="/daemon/pause">
+        <label for="daemon-pause-reason">Pause reason</label>
+        <input id="daemon-pause-reason" name="reason" placeholder="Optional operator reason">
+        <button type="submit">Pause</button>
+      </form>
+      <form method="post" action="/daemon/resume">
+        <button type="submit">Resume</button>
+      </form>
+    </div>
+  </article>
+
+  <article class="hud-panel">
+    <div class="hud-kicker">Signals</div>
+    <h2>Attention Required</h2>
+    {% set ns = namespace(has_alerts=false) %}
+    <ul class="signal-list">
+      {% for summary in summaries %}
+      {% for alert in summary.alerts %}
+      {% set ns.has_alerts = true %}
+      <li>
+        <strong>{{ summary.project.name }}</strong>
+        <span>{{ alert }}</span>
+      </li>
+      {% endfor %}
+      {% endfor %}
+    </ul>
+    {% if not summaries %}
+    <p class="empty-column">No discovered projects</p>
+    {% elif not ns.has_alerts %}
+    <p class="empty-column">No active alerts</p>
+    {% endif %}
+  </article>
+
+</section>
+<template id="dashboard-summary-template">
+  <li>
+    <div class="project-row">
+      <strong data-role="project-name"></strong>
+      <span class="badge" data-role="project-badge"></span>
+    </div>
+    <div class="project-meta" data-role="management-path"></div>
+    <div class="project-meta" data-role="config-path"></div>
+    <div class="project-meta" data-role="project-root"></div>
+    <div class="counts" data-role="summary-counts"></div>
+    <div class="counts" data-role="stage-counts"></div>
+    <div class="project-meta" data-role="project-error"></div>
+    <div class="alerts alerts--warning" data-role="summary-alerts"></div>
+  </li>
+</template>
+</div>
+{% endblock %}

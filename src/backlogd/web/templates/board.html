@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+
+{% block title %}backlogd board{% endblock %}
+{% block page_title %}Kanban Board{% endblock %}
+
+{% block content %}
+      <div
+        id="board-refresh-root"
+        data-refresh-endpoint="/api/board?q={{ query|urlencode }}&sort={{ sort_mode|urlencode }}"
+        data-refresh-interval-ms="5000"
+      >
+      <section class="dashboard-grid">
+        <article class="hud-panel hud-panel--hero">
+          <div class="hud-kicker">Board Surface</div>
+          <h2>Stage View</h2>
+          <p>Operational kanban across the filesystem-backed workflow stages.</p>
+          <div class="board-context-links">
+            <a href="/gate">Gate queue</a>
+            <a href="/ready">Ready queue</a>
+            <a href="/done">Done queue</a>
+          </div>
+        </article>
+      </section>
+      <form method="get" action="/board" class="board-controls">
+        <label for="sort">Sort</label>
+        <select id="sort" name="sort">
+          <option value="latest" {% if sort_mode == 'latest' %}selected{% endif %}>Latest Change</option>
+          <option value="filename" {% if sort_mode == 'filename' %}selected{% endif %}>Filename</option>
+          <option value="title" {% if sort_mode == 'title' %}selected{% endif %}>Title</option>
+        </select>
+        <button type="submit">Apply</button>
+      </form>
+      <form method="post" action="/drafts/intake" class="board-controls">
+        <label for="requirement">Quick Draft Intake</label>
+        <input id="requirement" name="requirement" placeholder="Describe the draft in one line">
+        <button type="submit">Create Draft</button>
+      </form>
+      <section class="board-viewport">
+        <div class="board-rail-label">Horizontal board rail</div>
+        <section class="board" data-role="board-columns"></section>
+      </section>
+      <script id="board-initial-payload" type="application/json">{{ initial_board_payload|tojson }}</script>
+      <template id="board-column-template">
+        <article class="column stage-panel">
+          <div class="stage-panel__header">
+            <div class="hud-kicker" data-role="stage-index"></div>
+            <h2 data-role="stage-name"></h2>
+            <div class="stage-count" data-role="stage-count"></div>
+          </div>
+          <ul class="card-list" data-role="card-list"></ul>
+          <p class="empty-column" data-role="empty-column">No tickets</p>
+        </article>
+      </template>
+      <template id="board-card-template">
+        <li class="card board-card">
+          <div class="board-card__topline" data-role="ticket-filename"></div>
+          <strong class="board-card__title"><a data-role="ticket-link"></a></strong>
+          <div class="board-card__meta" data-role="ticket-meta"></div>
+          <div class="board-card__tags" data-role="ticket-tags"></div>
+          <div class="board-card__signal board-card__signal--warning" data-role="ticket-blocked"></div>
+          <div class="board-card__signal board-card__signal--danger" data-role="ticket-invalid"></div>
+          <div data-role="ticket-actions"></div>
+          <div class="board-card__path" data-role="ticket-path"></div>
+        </li>
+      </template>
+      </div>
+{% endblock %}
